@@ -6,7 +6,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let rows = [], days = 7, kind = "all", retention = 30;
-const LIMITS = ["rl_ip", "rl_target", "rl_ports", "busy"];
+const LIMITS = ["geo", "rl_ip", "rl_target", "rl_ports", "busy"];
 
 // ---------------------------------------------------------------- Laden
 async function load() {
@@ -46,7 +46,7 @@ function visible() {
     (kind === "all" || (kind === "check" && r.event === "check") ||
      (kind === "limit" && LIMITS.includes(r.result)) ||
      (kind === "login" && r.event !== "check")) &&
-    (!q || [r.ip, r.host, r.result, r.grade, r.user].some(v => String(v ?? "").toLowerCase().includes(q))));
+    (!q || [r.ip, r.cc, r.host, r.result, r.grade, r.user].some(v => String(v ?? "").toLowerCase().includes(q))));
 }
 
 function render() {
@@ -67,7 +67,7 @@ function render() {
     `<tr><th>${esc(t("audit.c.when"))}</th><th>${esc(t("audit.c.who"))}</th><th>${esc(t("audit.c.what"))}</th><th>${esc(t("audit.c.result"))}</th><th>${esc(t("audit.c.grade"))}</th></tr>` +
     list.map(r => `<tr>
       <td class="nowrap">${esc(when(r.ts))}</td>
-      <td><span class="mono">${esc(r.ip)}</span>${r.user ? ` <span class="tag ${r.user === "login" ? "ok" : "i"}">${esc(t("audit.u." + r.user))}</span>` : ""}</td>
+      <td><span class="mono">${esc(r.ip)}</span>${"cc" in r ? ` <span class="cc">${esc(r.cc || t("audit.abroad"))}</span>` : ""}${r.user ? ` <span class="tag ${r.user === "login" ? "ok" : "i"}">${esc(t("audit.u." + r.user))}</span>` : ""}</td>
       <td>${what(r)}</td>
       <td>${resultTag(r)}${r.dur != null ? ` <span class="dim">${esc(r.dur)} s</span>` : ""}</td>
       <td><b>${esc(r.grade || "")}</b></td></tr>`).join("");

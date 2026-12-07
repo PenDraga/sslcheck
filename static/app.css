@@ -312,3 +312,6 @@ a.iconbtn{text-decoration:none}
 .legal h3{font-family:var(--head);font-size:17px;font-weight:600;margin:22px 0 6px}
 .legal p{margin:0 0 10px}
 .legal a{color:var(--link)}
+.geo-login{margin-top:12px;min-height:42px;padding:0 20px;font-size:14px;text-decoration:none;width:max-content}
+.errbox > div{display:flex;flex-direction:column;align-items:flex-start}
+.cc{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 5px;margin-left:4px}

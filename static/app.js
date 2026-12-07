@@ -153,6 +153,12 @@ const okTxt = (ok, a, b) => ok ? `<span class="ok-t">✓ ${esc(a)}</span>` : `<s
 // ---------------------------------------------------------------- Ergebnis
 function render() {
   const r = lastResult;
+  if (r.geo_blocked) {
+    $("result").innerHTML = `<div class="card fade"><div class="errbox blocked">${ICON.globe}
+      <div><b>${esc(t("err.geo"))}</b>${esc(r.error)}
+      <a class="btn geo-login" href="/login">${esc(t("login.title"))}</a></div></div></div>`;
+    return;
+  }
   if (r.error) {
     $("result").innerHTML = errorCard(r.rate_limited ? t("err.limit") : r.blocked ? t("err.blocked") : t("err.title"),
                                       r.error, r.blocked || r.rate_limited);

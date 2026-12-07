@@ -17,6 +17,13 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+# Länderliste für TLS_CHECK_PUBLIC_COUNTRIES (DB-IP, CC BY 4.0). GEO_MONTH
+# ändert sich jeden Monat und erzwingt so trotz Build-Cache einen Neu-Download.
+ARG GEO_MONTH=
+COPY tools/build_geo.py /tmp/build_geo.py
+RUN python3 /tmp/build_geo.py /app/geo.csv "$GEO_MONTH" && rm /tmp/build_geo.py
+
 COPY tlscheck.py tlscheck_web.py /app/
 COPY static /app/static
 

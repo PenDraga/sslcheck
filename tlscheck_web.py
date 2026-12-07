@@ -15,6 +15,8 @@ Umgebungsvariablen:
     TLS_CHECK_LANG            Fallback-Sprache für die API (de/en, Default de)
     TLS_CHECK_PUBLIC=1        Prüfen ohne Login erlauben (mit Cache + Limits);
                               Angemeldete bleiben ohne Limits
+    TLS_CHECK_PUBLIC_COUNTRIES  Länder, aus denen ohne Login geprüft werden darf
+                              (Default CH,LI; leer = alle), Liste: geo.csv
     TLS_CHECK_AUDIT_DIR       Audit-Protokoll (JSON-Zeilen, eine Datei pro Tag)
                               in diesem Verzeichnis; Ansicht unter /audit
     TLS_CHECK_AUDIT_DAYS      Aufbewahrung in Tagen (Default 30)
@@ -27,9 +29,11 @@ mehreren parallelen Checks) und der Truststore-Build pro Check ist klein.
 
 import argparse
 import base64
+import bisect
 import datetime
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -190,6 +194,52 @@ _ip_hits = {}                    # ip -> [zeitpunkte]
 _target_hits = {}                # host -> [zeitpunkte]
 _ip_ports = {}                   # (ip, host) -> {port: zeitpunkt}
 _public_lock = threading.Lock()
+
+
+# Länderbeschränkung für den öffentlichen Modus: Bereiche aus geo.csv (beim
+# Image-Build aus der DB-IP-Liste erzeugt), Suche per bisect.
+PUBLIC_COUNTRIES = {c.strip().upper() for c in
+                    os.environ.get("TLS_CHECK_PUBLIC_COUNTRIES", "CH,LI").split(",")
+                    if c.strip()}
+GEO_FILE = HERE / "geo.csv"
+_geo = {4: ([], [], []), 6: ([], [], [])}   # version -> (starts, ends, länder)
+GEO_SOURCE = ""
+
+
+def load_geo():
+    global GEO_SOURCE
+    if not GEO_FILE.exists():
+        return 0
+    rows = []
+    with open(GEO_FILE, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#"):
+                GEO_SOURCE = line[1:].strip()
+                continue
+            v, a, b, cc = line.strip().split(",")
+            rows.append((int(v), int(a), int(b), cc))
+    rows.sort()
+    for v, a, b, cc in rows:
+        starts, ends, ccs = _geo[v]
+        starts.append(a)
+        ends.append(b)
+        ccs.append(cc)
+    return len(rows)
+
+
+def geo_country(ip):
+    """Ländercode zur IP, 'LAN' für private Adressen, None wenn unbekannt."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return None
+    if addr.version == 6 and addr.ipv4_mapped:
+        addr = addr.ipv4_mapped
+    if addr.is_private or addr.is_loopback:
+        return "LAN"
+    starts, ends, ccs = _geo[addr.version]
+    i = bisect.bisect_right(starts, int(addr)) - 1
+    return ccs[i] if i >= 0 and int(addr) <= ends[i] else None
 
 
 def _split_target(hostport):
@@ -379,6 +429,8 @@ MESSAGES = {
              "All check slots busy – please retry in a few seconds."),
     "login": ("Login erforderlich.", "Login required."),
     "notfound": ("nicht gefunden", "not found"),
+    "geo": ("Prüfungen ohne Anmeldung sind nur aus der Schweiz und Liechtenstein möglich.",
+            "Checks without signing in are only available from Switzerland and Liechtenstein."),
     "rl_ip": ("Zu viele Prüfungen von deiner Adresse – bitte in {m} erneut versuchen.",
               "Too many checks from your address – please try again in {m}."),
     "rl_target": ("Dieses Ziel wurde zuletzt sehr oft geprüft – bitte in {m} erneut versuchen.",
@@ -406,7 +458,9 @@ PAGES = {}
 LEGAL_HTML = (
     '<nav class="foot legal-links"><a href="/impressum" data-i18n="legal.imprint"></a>'
     '<span aria-hidden="true">·</span>'
-    '<a href="/datenschutz" data-i18n="legal.privacy"></a></nav>')
+    '<a href="/datenschutz" data-i18n="legal.privacy"></a>'
+    '<span aria-hidden="true">·</span>'
+    '<a href="https://db-ip.com" rel="noopener" data-i18n="legal.geo"></a></nav>')
 
 LOGIN_HTML = (
     '<a href="/login" class="iconbtn" data-i18n-title="login.title">'
@@ -635,7 +689,8 @@ class Handler(BaseHTTPRequestHandler):
             n = 0
         form = parse_qs(self.rfile.read(n).decode("utf-8", "replace"))
         result = self._check_password(form.get("password", [""])[0])
-        audit("login", ip=self._client_ip(), result=result)
+        audit("login", ip=self._client_ip(), cc=geo_country(self._client_ip()),
+              result=result)
         # nur feste Ziele zulassen (kein offener Redirect)
         nxt = "audit" if form.get("next", [""])[0] == "audit" else ""
         if result == "ok":
@@ -667,8 +722,15 @@ class Handler(BaseHTTPRequestHandler):
         now = time.time()
         opts = ",".join(o for o, on in (("ocsp", ocsp), ("no_aia", no_aia),
                                          ("fast", fast)) if on)
-        log = dict(ip=self._client_ip(), user="login" if authorized else "public",
+        ip = self._client_ip()
+        cc = geo_country(ip)
+        log = dict(ip=ip, cc=cc, user="login" if authorized else "public",
                    host=name, port=port, opts=opts)
+        if not authorized and PUBLIC_COUNTRIES and cc != "LAN" \
+                and cc not in PUBLIC_COUNTRIES:
+            audit("check", **log, result="geo")
+            self._json(403, {"error": _msg(lang, "geo"), "geo_blocked": True})
+            return
         if not authorized:
             # Öffentlich: Ergebnis aus dem Cache, solange es frisch genug ist
             refresh = q.get("refresh", ["0"])[0] in ("1", "true")
@@ -714,7 +776,7 @@ class Handler(BaseHTTPRequestHandler):
             days = 7
         rows = audit_read(days)
         if q.get("format", [""])[0] == "csv":
-            cols = ["ts", "event", "user", "ip", "host", "port", "opts",
+            cols = ["ts", "event", "user", "ip", "cc", "host", "port", "opts",
                     "result", "grade", "dur"]
             def cell(v):
                 v = "" if v is None else str(v)
@@ -757,6 +819,10 @@ def main():
         print("(Als TLS_CHECK_PASSWORD setzen / set as TLS_CHECK_PASSWORD)")
         return
     load_static()
+    geo_rows = load_geo()
+    if PUBLIC and PUBLIC_COUNTRIES and not geo_rows:
+        sys.exit(f"{GEO_FILE} fehlt – ohne Länderliste kein öffentlicher Modus "
+                 "(TLS_CHECK_PUBLIC_COUNTRIES= leer setzen, um ihn ohne zu erlauben)")
     httpd = ThreadingHTTPServer((args.bind, args.port), Handler)
     print(f"TLS-Web-Check: http://{args.bind}:{args.port} (Checker: {CHECKER})")
     print(f"  Login: {'an/on' if AUTH_ENABLED else 'aus/off'} · "
@@ -765,6 +831,10 @@ def main():
           f"Proxy-Header: {'vertraut/trusted' if TRUST_PROXY else 'ignoriert/ignored'} · "
           f"öffentlich/public: {'ja/yes' if PUBLIC else 'nein/no'} · "
           f"Audit: {AUDIT_DIR or 'aus/off'}")
+    if PUBLIC:
+        print(f"  Länder ohne Login / countries without login: "
+              f"{','.join(sorted(PUBLIC_COUNTRIES)) or 'alle/all'} · "
+              f"{geo_rows} Bereiche / ranges · {GEO_SOURCE}")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
