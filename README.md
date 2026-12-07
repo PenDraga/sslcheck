@@ -205,3 +205,11 @@ Hashes in `.env`-Dateien in **einfache Anführungszeichen** setzen
 - Keine Shell-Aufrufe, Host-Validierung, nur `http(s)://` für
   AIA/CRL/OCSP, Größen-Deckel, kein Redirect-Downgrade HTTPS → HTTP.
 - Docker: ohne Root (UID 10001), keine Secrets im Image, Healthcheck.
+
+## Öffentlicher Modus und Audit-Protokoll
+
+| Variable | Wirkung |
+|---|---|
+| `TLS_CHECK_PUBLIC=1` | Prüfen ohne Login. Ergebnisse werden 10 min zwischengespeichert; pro IP max. 10 echte Prüfungen in 10 min, pro Ziel-Host max. 6 pro Stunde, pro Host und IP max. 4 verschiedene Ports in 24 h. Angemeldete haben keine Limits. |
+| `TLS_CHECK_AUDIT_DIR=/data` | Protokolliert Prüfungen, An- und Abmeldungen als JSON-Zeilen (eine Datei pro Tag). Ansicht mit Filter und CSV-Export unter `/audit` (nur mit Login). Das Verzeichnis muss für UID 10001 beschreibbar sein. |
+| `TLS_CHECK_AUDIT_DAYS=30` | Aufbewahrung des Protokolls in Tagen. |

@@ -273,3 +273,31 @@ table.ciphers:not(.all) tr.na{display:none}
 .note svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px}
 .logout{margin:0;display:flex}
 .chip svg{width:14px;height:14px;flex:0 0 auto}
+
+/* Öffentlicher Modus: Hinweis auf zwischengespeichertes Ergebnis */
+.cached{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:12.5px;color:var(--dim)}
+.cached svg{width:15px;height:15px;flex:0 0 auto}
+.cached .linkbtn{padding:0}
+.linkbtn:disabled{color:var(--dim);cursor:not-allowed;text-decoration:none}
+#pubnote{margin-top:6px}
+#pubnote svg{color:var(--dim)}
+
+/* ---------- Audit-Protokoll ---------- */
+.audit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.audit-title{font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+.audit-head .lead{margin:4px 0 0;font-size:13.5px}
+a.iconbtn{text-decoration:none}
+.audit-filter{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.audit-filter .inbox{min-width:220px}
+.audit-filter input[type=text]{padding-top:9px;padding-bottom:9px;font-size:14px;font-family:inherit}
+.audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+.astat{background:var(--panel2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.astat b{font-family:var(--head);font-size:24px;font-weight:700;line-height:1.1}
+.astat span{font-size:12px;color:var(--dim)}
+.audit-list{padding:8px 0 4px}
+.audit-scroll{overflow-x:auto;padding:0 14px}
+.audit-list table{min-width:640px}
+.audit-list td{font-size:13px}
+.audit-list td .tag{margin-left:4px}
+.nowrap{white-space:nowrap}
+.audit-empty{padding:16px 22px;margin:0}

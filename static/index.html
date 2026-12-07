@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css">
 </head>
-<body data-title-key="app.title" data-block-private="{{BLOCK}}">
+<body data-title-key="app.title" data-block-private="{{BLOCK}}" data-public="{{PUBLIC}}">
 {{HEADER}}
 <div class="wrap">
   <div class="card hero fade">
@@ -32,6 +32,10 @@
     <div class="policy" id="policy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3.2v6c0 5-3.4 8.7-8 10.3-4.6-1.6-8-5.3-8-10.3v-6z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>
       <span id="policytxt"></span>
+    </div>
+    <div class="policy hide" id="pubnote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg>
+      <span id="pubtxt"></span>
     </div>
   </div>
 

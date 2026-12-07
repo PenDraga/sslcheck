@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Protokoll</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-title-key="audit.title">
+{{HEADER}}
+<div class="wrap">
+  <div class="card fade">
+    <div class="audit-head">
+      <div>
+        <h2 class="audit-title" data-i18n="audit.title"></h2>
+        <p class="lead dim" id="retention"></p>
+      </div>
+      <a class="iconbtn" id="csv" href="/api/audit?days=7&amp;format=csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+        <span data-i18n="audit.csv"></span>
+      </a>
+    </div>
+    <div class="audit-filter">
+      <div class="seg" role="group" id="days">
+        <button type="button" data-days="1">24 h</button><button type="button" data-days="7" class="on">7 d</button><button type="button" data-days="30">30 d</button>
+      </div>
+      <div class="seg" role="group" id="kind">
+        <button type="button" data-kind="all" class="on" data-i18n="audit.all"></button><button type="button" data-kind="check" data-i18n="audit.checks"></button><button type="button" data-kind="limit" data-i18n="audit.limits"></button><button type="button" data-kind="login" data-i18n="audit.logins"></button>
+      </div>
+      <div class="inbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" id="q" spellcheck="false" autocapitalize="off" data-i18n-ph="audit.ph">
+      </div>
+    </div>
+    <div class="audit-stats" id="stats"></div>
+  </div>
+  <div class="card fade audit-list">
+    <div class="audit-scroll"><table id="tab"></table></div>
+    <p class="dim audit-empty hide" id="empty" data-i18n="audit.empty"></p>
+  </div>
+</div>
+<script src="/assets/common.js"></script>
+<script src="/assets/audit.js"></script>
+</body>
+</html>

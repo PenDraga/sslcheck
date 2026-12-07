@@ -4,7 +4,10 @@
   const msg = document.getElementById("msg");
   const codes = { bad: "login.err.bad", locked: "login.err.locked", origin: "login.err.origin",
                   out: "login.out", expired: "login.expired" };
-  const e = new URLSearchParams(location.search).get("e");
+  const params = new URLSearchParams(location.search);
+  const e = params.get("e");
+  const next = params.get("next") === "audit" ? "audit" : "";
+  document.getElementById("next").value = next;
   function show() {
     if (!e || !codes[e]) return;
     const info = e === "out";
@@ -21,5 +24,5 @@
     b.innerHTML = '<span class="spin"></span>';
   });
   // Meldung nicht beim Neuladen wiederholen
-  if (e) history.replaceState(null, "", "/login");
+  if (e) history.replaceState(null, "", "/login" + (next ? "?next=" + next : ""));
 })();

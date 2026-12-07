@@ -6,6 +6,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const BLOCK_PRIVATE = document.body.dataset.blockPrivate === "1";
+const PUBLIC = document.body.dataset.public === "1";
 let lastResult = null, lastDuration = 0, busy = false;
 
 // ---------------------------------------------------------------- Eingabe
@@ -15,6 +16,8 @@ document.querySelectorAll(".opt input").forEach(cb =>
 function renderPolicy() {
   $("policy").classList.toggle("off", !BLOCK_PRIVATE);
   $("policytxt").textContent = t(BLOCK_PRIVATE ? "policy.on" : "policy.off");
+  $("pubnote").classList.toggle("hide", !PUBLIC);
+  $("pubtxt").textContent = t("policy.public");
 }
 renderPolicy();
 
@@ -58,7 +61,7 @@ function stopProgress() {
 }
 
 // ---------------------------------------------------------------- Prüfung
-async function doCheck(ev) {
+async function doCheck(ev, refresh) {
   if (ev) ev.preventDefault();
   if (busy) return;
   const host = $("host").value.trim();
@@ -74,6 +77,7 @@ async function doCheck(ev) {
     if ($("ocsp").checked) q.set("ocsp", "1");
     if ($("noaia").checked) q.set("no_aia", "1");
     if (fast) q.set("fast", "1");
+    if (refresh) q.set("refresh", "1");
     const res = await fetch("/api/check?" + q, { credentials: "same-origin",
                                                   headers: { "Accept": "application/json" } });
     if (res.status === 401) {
@@ -102,7 +106,10 @@ async function doCheck(ev) {
     $("go").innerHTML = ICON.bolt + `<span>${esc(t("btn.check"))}</span>`;
   }
 }
-$("form").addEventListener("submit", doCheck);
+$("form").addEventListener("submit", ev => doCheck(ev, false));
+$("result").addEventListener("click", ev => {
+  if (ev.target.closest("#refresh")) doCheck(null, true);
+});
 
 document.addEventListener("langchange", () => {
   renderPolicy();
@@ -117,6 +124,14 @@ const gradeTone = g => ({ "A+": "good", "A": "good", "A-": "mid", "B": "warn", "
 function errorCard(title, text, blocked) {
   return `<div class="card fade"><div class="errbox${blocked ? " blocked" : ""}">
     ${blocked ? ICON.ban : ICON.stop}<div><b>${esc(title)}</b>${esc(text)}</div></div></div>`;
+}
+
+function cachedNote(c) {
+  const m = Math.floor(c.age / 60);
+  const when = m < 1 ? t("c.cached0") : t("c.cached").replace("{m}", m);
+  const wait = c.refresh_after > 0;
+  return `<div class="cached">${ICON.refresh}<span>${esc(when)}</span>
+    <button type="button" class="linkbtn" id="refresh"${wait ? ` disabled title="${esc(t("c.wait").replace("{s}", c.refresh_after))}"` : ""}>${esc(t("c.refresh"))}</button></div>`;
 }
 
 function pill(cls, icon, txt) {
@@ -139,7 +154,8 @@ const okTxt = (ok, a, b) => ok ? `<span class="ok-t">✓ ${esc(a)}</span>` : `<s
 function render() {
   const r = lastResult;
   if (r.error) {
-    $("result").innerHTML = errorCard(r.blocked ? t("err.blocked") : t("err.title"), r.error, r.blocked);
+    $("result").innerHTML = errorCard(r.rate_limited ? t("err.limit") : r.blocked ? t("err.blocked") : t("err.title"),
+                                      r.error, r.blocked || r.rate_limited);
     return;
   }
   const s = r.summary, sc = s.scores || {}, c = r.certificate, ch = r.chain;
@@ -174,8 +190,9 @@ function render() {
         <span>${esc(t("m.checked"))}: <b>${esc(r.checked_at_utc)} UTC</b></span>
         ${r.dns && r.dns.tested_ip ? `<span>${esc(t("m.ip"))}: <b class="mono">${esc(r.dns.tested_ip)}</b></span>` : ""}
         <span>${esc(t("m.proto"))}: <b>${esc(r.negotiated_protocol || "–")}</b></span>
-        <span>${esc(t("m.dur"))}: <b>${lastDuration.toFixed(1)} s</b></span>
+        ${r.cached ? "" : `<span>${esc(t("m.dur"))}: <b>${lastDuration.toFixed(1)} s</b></span>`}
       </div>
+      ${r.cached ? cachedNote(r.cached) : ""}
     </div></div>`;
 
   const pills = [];
