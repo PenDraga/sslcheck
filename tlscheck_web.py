@@ -231,7 +231,8 @@ def _msg(lang, key, **kw):
 
 ASSET_TYPES = {".css": "text/css; charset=utf-8",
                ".js": "text/javascript; charset=utf-8",
-               ".svg": "image/svg+xml"}
+               ".svg": "image/svg+xml",
+               ".woff2": "font/woff2"}
 ASSETS = {}
 PAGES = {}
 
@@ -259,7 +260,7 @@ def load_static():
 
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
-       "style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+       "style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 
 
