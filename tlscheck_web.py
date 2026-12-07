@@ -403,6 +403,11 @@ ASSET_TYPES = {".css": "text/css; charset=utf-8",
 ASSETS = {}
 PAGES = {}
 
+LEGAL_HTML = (
+    '<nav class="foot legal-links"><a href="/impressum" data-i18n="legal.imprint"></a>'
+    '<span aria-hidden="true">·</span>'
+    '<a href="/datenschutz" data-i18n="legal.privacy"></a></nav>')
+
 LOGIN_HTML = (
     '<a href="/login" class="iconbtn" data-i18n-title="login.title">'
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -437,11 +442,14 @@ def load_static():
              + (LOGOUT_HTML if AUTH_ENABLED else ""), False),
             ("public", "index", LOGIN_HTML if AUTH_ENABLED else "", True),
             ("audit", "audit", LOGOUT_HTML, False),
-            ("login", "login", "", False)):
+            ("login", "login", "", False),
+            ("impressum", "impressum", "", False),
+            ("datenschutz", "datenschutz", "", False)):
         html = (STATIC / f"{src}.html").read_text("utf-8")
         PAGES[page] = (html.replace("{{HEADER}}", header.replace("{{LOGOUT}}", button))
                        .replace("{{BLOCK}}", "1" if BLOCK_PRIVATE else "0")
                        .replace("{{PUBLIC}}", "1" if public else "0")
+                       .replace("{{LEGAL}}", LEGAL_HTML)
                        .encode("utf-8"))
 
 
@@ -567,6 +575,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(404, {"error": "not found"})
             else:
                 self._send(200, a[0], a[1], cache="no-cache")
+            return
+        if path in ("/impressum", "/datenschutz"):
+            self._send(200, PAGES[path[1:]], "text/html; charset=utf-8")
             return
         if path == "/login":
             if not AUTH_ENABLED or self._authorized():

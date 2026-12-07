@@ -301,3 +301,14 @@ a.iconbtn{text-decoration:none}
 .audit-list td .tag{margin-left:4px}
 .nowrap{white-space:nowrap}
 .audit-empty{padding:16px 22px;margin:0}
+
+/* ---------- Impressum / Datenschutz ---------- */
+.legal-links{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.legal-links a{color:var(--dim);text-decoration:none}
+.legal-links a:hover{color:var(--txt);text-decoration:underline}
+.login-wrap{flex-direction:column}
+.legal-wrap{max-width:760px}
+.legal h2{font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px}
+.legal h3{font-family:var(--head);font-size:17px;font-weight:600;margin:22px 0 6px}
+.legal p{margin:0 0 10px}
+.legal a{color:var(--link)}
