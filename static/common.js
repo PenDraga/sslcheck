@@ -3,7 +3,8 @@
 
 const I18N = {
   de: {
-    "app.title": "TLS- & Zertifikats-Check",
+    "app.title": "SSLCheck – TLS- & Zertifikats-Check",
+    "app.by": "von bitgrat",
     "app.sub": "Zertifikat · Kette · Protokolle · Key Exchange · Revocation",
     "theme": "Hell/Dunkel umschalten",
     "logout": "Abmelden",
@@ -211,7 +212,8 @@ const I18N = {
     "langhint": "Sprache gewechselt – Prüf-Meldungen erscheinen ab der nächsten Prüfung in der neuen Sprache."
   },
   en: {
-    "app.title": "TLS & Certificate Check",
+    "app.title": "SSLCheck – TLS & Certificate Check",
+    "app.by": "by bitgrat",
     "app.sub": "Certificate · Chain · Protocols · Key Exchange · Revocation",
     "theme": "Toggle light/dark",
     "logout": "Sign out",
@@ -444,7 +446,8 @@ function applyI18n(root) {
     el.setAttribute("aria-label", el.title);
   });
   document.documentElement.lang = LANG;
-  document.title = t(document.body.dataset.titleKey || "app.title");
+  const tk = document.body.dataset.titleKey || "app.title";
+  document.title = tk === "app.title" ? t(tk) : t(tk) + " · SSLCheck";
   document.querySelectorAll(".seg button[data-lang]").forEach(b =>
     b.classList.toggle("on", b.dataset.lang === LANG));
 }
