@@ -31,6 +31,11 @@
     <p>Für die Prüfung baut unser Server Verbindungen zum angegebenen Ziel auf und ruft je nach Zertifikat Informationen bei der ausstellenden Zertifizierungsstelle ab (Zwischenzertifikate, Sperrlisten, OCSP). Dabei wird die IP-Adresse unseres Servers übermittelt, nicht Ihre.</p>
     <p>Die Website wird bei Infomaniak Network SA, Genf, Schweiz betrieben. Es werden keine Tracking- oder Analyse-Dienste, keine Werbedienste und keine externen Schriftarten oder sonstigen Inhalte von Dritten eingebunden.</p>
 
+    <h3>Schutz vor Angriffen (CrowdSec)</h3>
+    <p>Zum Schutz des Servers setzen wir die Sicherheitssoftware CrowdSec ein. Sie läuft auf unserem Server und wertet die Server-Protokolle aus (unter anderem IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser-Kennung). Zusätzlich prüft die Web-Application-Firewall von CrowdSec (AppSec) eingehende Anfragen auf bekannte Angriffsmuster. Erkennt CrowdSec einen Angriff, wird die betreffende IP-Adresse vorübergehend gesperrt.</p>
+    <p>Wird ein Angriff erkannt, übermitteln wir eine Meldung an die CrowdSec SAS, Paris, Frankreich. Sie enthält die IP-Adresse des Angreifers, den Zeitpunkt, die Art des erkannten Angriffs und Angaben zur auslösenden Anfrage. Im Gegenzug erhalten wir von CrowdSec Listen bekannter Angreifer-Adressen, die ebenfalls gesperrt werden. Bei normaler Nutzung der Website werden keine Daten an CrowdSec übermittelt. Frankreich verfügt nach Einschätzung des Bundesrats über einen angemessenen Datenschutz. Weitere Informationen: <a href="https://www.crowdsec.net/privacy-policy" rel="noopener">crowdsec.net/privacy-policy</a>.</p>
+    <p>Rechtsgrundlage bzw. Zweck ist unser berechtigtes Interesse an einem sicheren und verfügbaren Betrieb der Website.</p>
+
     <h3>Cookies und lokale Speicherung</h3>
     <p>Nur bei einer Anmeldung wird ein technisch notwendiges Sitzungs-Cookie gesetzt. Es enthält keine Tracking-Informationen und läuft beim Abmelden, spätestens nach 12 Stunden ab. Die gewählte Sprache und Darstellung (hell/dunkel) werden nur in Ihrem Browser gespeichert und nicht an uns übertragen.</p>
 
@@ -39,11 +44,11 @@
     <p>Das Protokoll der Prüfungen und Anmeldungen bewahren wir 30 Tage auf. Danach wird es automatisch und endgültig gelöscht.</p>
 
     <h3>Datensicherheit</h3>
-    <p>Die Übertragung erfolgt verschlüsselt (HTTPS/TLS). Der Zugang zum Protokoll ist auf die Administratoren beschränkt und passwortgeschützt.</p>
+    <p>Die Übertragung erfolgt verschlüsselt (HTTPS/TLS). Angriffe werden durch CrowdSec erkannt und abgewehrt (siehe oben). Der Zugang zum Protokoll ist auf die Administratoren beschränkt und passwortgeschützt.</p>
 
     <h3>Ihre Rechte</h3>
     <p>Sie können Auskunft über Ihre bearbeiteten Daten verlangen sowie deren Berichtigung, Löschung oder die Einschränkung der Bearbeitung beantragen. Wenden Sie sich dazu an die oben genannte Stelle. Sie können sich ausserdem beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) beschweren.</p>
-    <p class="dim">Stand: 07.12.2026</p>
+    <p class="dim">Stand: 09.12.2026</p>
   </article>
   <article class="card fade legal" lang="en" hidden>
     <h2>Privacy policy</h2>
@@ -65,6 +70,11 @@
     <p>To perform a check our server connects to the target you entered and, depending on the certificate, retrieves information from the issuing certificate authority (intermediate certificates, revocation lists, OCSP). This transmits our server's IP address, not yours.</p>
     <p>The website is hosted by Infomaniak Network SA, Geneva, Switzerland. No tracking, analytics or advertising services, external fonts or other third-party content are used.</p>
 
+    <h3>Protection against attacks (CrowdSec)</h3>
+    <p>To protect the server we use the security software CrowdSec. It runs on our server and analyses the server logs (including IP address, time, requested address, browser identifier). In addition, CrowdSec's web application firewall (AppSec) checks incoming requests for known attack patterns. If CrowdSec detects an attack, the IP address concerned is temporarily blocked.</p>
+    <p>When an attack is detected, we send a report to CrowdSec SAS, Paris, France. It contains the attacker's IP address, the time, the type of attack detected and details of the request that triggered it. In return we receive lists of known attacker addresses from CrowdSec, which are also blocked. During normal use of the website no data is sent to CrowdSec. According to the Swiss Federal Council, France provides an adequate level of data protection. More information: <a href="https://www.crowdsec.net/privacy-policy" rel="noopener">crowdsec.net/privacy-policy</a>.</p>
+    <p>This processing is based on our legitimate interest in operating the website securely and reliably.</p>
+
     <h3>Cookies and local storage</h3>
     <p>Only when you sign in is a technically necessary session cookie set. It contains no tracking information and expires when you sign out, at the latest after 12 hours. Your chosen language and appearance (light/dark) are stored only in your browser and are not sent to us.</p>
 
@@ -73,11 +83,11 @@
     <p>We keep the log of checks and sign-ins for 30 days. After that it is deleted automatically and permanently.</p>
 
     <h3>Security</h3>
-    <p>Transmission is encrypted (HTTPS/TLS). Access to the log is restricted to administrators and password-protected.</p>
+    <p>Transmission is encrypted (HTTPS/TLS). Attacks are detected and blocked by CrowdSec (see above). Access to the log is restricted to administrators and password-protected.</p>
 
     <h3>Your rights</h3>
     <p>You can request information about your data and ask for it to be corrected, deleted or for processing to be restricted. Please contact the controller named above. You can also lodge a complaint with the Federal Data Protection and Information Commissioner (FDPIC).</p>
-    <p class="dim">As of 7 December 2026</p>
+    <p class="dim">As of 9 December 2026</p>
   </article>
   {{LEGAL}}
 </div>
