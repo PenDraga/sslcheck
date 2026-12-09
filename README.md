@@ -16,7 +16,7 @@ Python standard library + `openssl` only.
 | **Chain** | What the server presents, `openssl verify`, missing intermediates, AIA retrieval |
 | **Protocols** | TLS 1.0 – 1.3 |
 | **Cipher suites** | TLS 1.2 + 1.3 suites with category (strong / legacy / weak) and key length |
-| **Key exchange** | Accepted groups: X25519, P-256/384/521, X448, FFDHE, **X25519MLKEM768 (post-quantum hybrid)**, DHE parameter size, static RSA |
+| **Key exchange** | Accepted groups: X25519, P-256/384/521, X448, FFDHE, **X25519MLKEM768, SecP384r1MLKEM1024 (post-quantum hybrid)**, DHE parameter size, static RSA |
 | **Scores** | Certificate / Protocol support / Key exchange / Cipher strength (0–100) + overall, following the SSL Labs rating guide |
 | **Grade** | F, E, D, C, B, A-, A, **A+** (A+ requires HSTS ≥ 6 months and no findings) |
 | **Revocation** | OCSP (direct, optional `--ocsp`) + **stapling**, CRL download and serial check |
@@ -142,7 +142,7 @@ Nur Python-Standardbibliothek + `openssl`.
 | **Kette** | Server-Präsentation, `openssl verify`, fehlende Zwischenzertifikate, AIA-Abruf |
 | **Protokolle** | TLS 1.0 – 1.3 |
 | **Cipher-Suiten** | TLS 1.2 + 1.3 mit Kategorie (stark / veraltet / schwach) und Schlüssellänge |
-| **Key Exchange** | Akzeptierte Gruppen: X25519, P-256/384/521, X448, FFDHE, **X25519MLKEM768 (Post-Quanten-Hybrid)**, DHE-Parametergröße, statisches RSA |
+| **Key Exchange** | Akzeptierte Gruppen: X25519, P-256/384/521, X448, FFDHE, **X25519MLKEM768, SecP384r1MLKEM1024 (Post-Quanten-Hybrid)**, DHE-Parametergröße, statisches RSA |
 | **Punkte** | Zertifikat / Protokolle / Key Exchange / Cipher-Stärke (0–100) + Gesamt nach dem SSL-Labs-Rating-Guide |
 | **Note** | F, E, D, C, B, A-, A, **A+** (A+ nur mit HSTS ≥ 6 Monate und ohne Befund) |
 | **Revocation** | OCSP (direkt, optional `--ocsp`) + **Stapling**, CRL-Abruf mit Serial-Abgleich |

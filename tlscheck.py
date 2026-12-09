@@ -781,8 +781,12 @@ def check_tls(host, port, timeout):
 # ---------------------------------------------------------------- Key Exchange
 
 # (Gruppe, Art, Schlüsselbits, RSA-Äquivalent für die Bewertung)
+# Hybride sind erst gebrochen, wenn beide Teile fallen; massgebend ist daher
+# der stärkere Teil: ML-KEM-768 = NIST-Kategorie 3 (~AES-192, wie P-384),
+# ML-KEM-1024 = Kategorie 5 (~AES-256, wie P-521).
 KX_GROUPS = [
-    ("X25519MLKEM768", "hybrid", 253, 3072),
+    ("X25519MLKEM768", "hybrid", 253, 7680),
+    ("SecP384r1MLKEM1024", "hybrid", 384, 15360),
     ("X25519", "ecdh", 253, 3072),
     ("P-256", "ecdh", 256, 3072),
     ("P-384", "ecdh", 384, 7680),
