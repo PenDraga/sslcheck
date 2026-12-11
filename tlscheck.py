@@ -1456,7 +1456,7 @@ def webserver_summary(host, port, httpres):
     if "error" not in h80:
         st = h80.get("status")
         loc = (h80.get("headers") or {}).get("Location") or ""
-        if st in (301, 302, 303, 307, 308) and loc.startswith("https"):
+        if st in (301, 302, 303, 307, 308) and loc.lower().startswith("https:"):
             out["http80"] = "redirect → " + loc.split("/")[0]
             out["http80_redirects_https"] = True
         elif st in (301, 302, 303, 307, 308):
