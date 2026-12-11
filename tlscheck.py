@@ -1289,9 +1289,11 @@ def _one_http_request(ctx, host, port, path, timeout, host_header):
             "Host": host_header, "User-Agent": "tlscheck/1.0",
             "Accept": "*/*"})
         r = conn.getresponse()
+        # Header-Namen vereinheitlichen: Cloudflare u. a. liefern sie klein
+        # (strict-transport-security), gesucht wird nach Strict-Transport-Security
         hdrs = dict(r.getheaders())
         return {"status": r.status, "reason": r.reason,
-                "headers": {k: v for k, v in hdrs.items()}}
+                "headers": {k.title(): v for k, v in hdrs.items()}}
     finally:
         try:
             conn.close()
